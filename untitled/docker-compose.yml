@@ -1,0 +1,49 @@
+version: '3.9'
+
+services:
+
+  mysql:
+    image: mysql:8.0
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASS}
+
+    ports:
+      - "${DB_PORT}:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+
+    ports:
+      - "${ADMINER_PORT}:8080"
+
+    depends_on:
+      - mysql
+
+  backend:
+    image: gggomez/crudgyl-backend:latest
+
+    depends_on:
+      - mysql
+
+    ports:
+      - "${BACK_PORT}:8080"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://${DB_HOST}:3306/${DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASS}
+      BACK_PORT: ${BACK_PORT}
+
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
